@@ -229,7 +229,8 @@ final class SpotlightRecords {
         var keywords = file.tags
         var said: [String] = []
 
-        if !file.isDirectory, MediaInfo.looksLikeMedia(file.url), let media = MediaReader.read(file.url) {
+        if !file.isDirectory, MediaInfo.looksLikeMedia(file.url), !Placeholder.isDataless(file.url),
+           let media = MediaReader.read(file.url) {
             describe(media, in: set, keywords: &keywords, said: &said)
             if media.kind == .image { set.thumbnailURL = file.url }
         }

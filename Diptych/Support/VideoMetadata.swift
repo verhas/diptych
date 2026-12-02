@@ -115,7 +115,13 @@ nonisolated enum VideoMetadata {
     static let editableFormats: Set<String> = ["mov", "mp4", "m4v"]
 
     /// The format, by the file's bytes, when its metadata can be changed.
+    /// A file still in the cloud by its name: the menu that asks must not
+    /// wait for it to come.
     static func format(of url: URL) -> String? {
+        if Placeholder.isDataless(url) {
+            let ext = url.pathExtension.lowercased()
+            return editableFormats.contains(ext) ? ext : nil
+        }
         guard let (kind, format) = MediaReader.sniff(url), kind == .video,
               editableFormats.contains(format) else {
             return nil

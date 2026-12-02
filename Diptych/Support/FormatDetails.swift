@@ -79,7 +79,7 @@ enum FormatDetails {
         if report.sections.isEmpty {
             report.sections += await BlockingWork.run { spotlight(url) }
         }
-        if let info = await BlockingWork.run({ MediaCache.shared.info(for: url) }),
+        if let info = await BlockingWork.run({ MediaCache.shared.info(for: url, fetching: true) }),
            let latitude = info.latitude, let longitude = info.longitude {
             report.sections = located(report.sections, latitude: latitude, longitude: longitude)
         }

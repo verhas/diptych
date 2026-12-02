@@ -659,10 +659,13 @@ nonisolated final class MediaCache: @unchecked Sendable {
 
     /// The file's media facts; nil for a folder, a file that is neither a
     /// picture nor a video, or one that cannot be read. Through a link, to
-    /// what it points at.
-    func info(for url: URL) -> MediaInfo? {
+    /// what it points at. A file still in the cloud is nil too, and not
+    /// remembered, unless `fetching`: reading it would wait for the download,
+    /// which a column or a menu must not do.
+    func info(for url: URL, fetching: Bool = false) -> MediaInfo? {
         var status = stat()
         guard stat(url.path, &status) == 0, status.st_mode & S_IFMT == S_IFREG else { return nil }
+        if !fetching, Placeholder.isDataless(status) { return nil }
         let stamp = Stamp(modified: timespec_compat(seconds: status.st_mtimespec.tv_sec,
                                                     nanoseconds: status.st_mtimespec.tv_nsec),
                           size: status.st_size, inode: status.st_ino)

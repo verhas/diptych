@@ -195,6 +195,10 @@ final class QuickLookController: NSObject {
     private var origins: [URL: String] = [:]
 
     private func preview(of url: URL) -> URL {
+        // A file still in the cloud goes to Quick Look as it is: the reports
+        // below read its bytes on this thread and would wait for the
+        // download, Quick Look fetches it and shows the progress.
+        if Placeholder.isDataless(url) { return url }
         if let rendered = linkReport(for: url) { return rendered }
         if let rendered = bundleReport(for: url) { return rendered }
         if let rendered = packageReport(for: url) { return rendered }
